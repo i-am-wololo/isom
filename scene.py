@@ -1,5 +1,7 @@
 import tkinter as tk
-import cube.py as cu
+import json
+import cube.py as c
+
 
 class Scene:
     
@@ -9,6 +11,7 @@ class Scene:
         self.__grid_size = psize
         self.__cell_size = 1024 // self.__grid_size
         self.__cube = [[[None for i in range(grid_size)] for j in range(grid_size)] for k in range(grid_size//2)]
+        self.__l_cubes = []
         self.__orientation = porientation
     
     @property
@@ -26,6 +29,10 @@ class Scene:
     @property
     def get_cube(self) -> list:
         return self.__cube
+
+    @property
+    def get_l_cubes(sefl) -> list:
+        return self.__l_cubes
 
     @property
     def get_orientation(self) -> str:
@@ -58,33 +65,72 @@ class Scene:
         # puis reconstruis toute la scene, sur le canvas en lui même, aucun objet n'est réelement déplacé. 
         # étapes:
         # dessine grille (avec helper draw_grid)
-        # regarde self.__cube
+        # regarde self.l__cubes
         # pour chaque cube, appelle 
         pass
 
-    def add_cube(self, cube : cu.Cube, position : tuple):
+    def add_cube(self, cube : c.Cube, position : list):
 
         """ Ajoute un objet cube de classe Cube à la position indiquée dans le Big cube
             puis apelle update() pour rafraichir la scene """
 
         self.__cube[position[0], position[1], position[2]] = cube
-        update()
+        self.__l_cubes += cube
 
-    def del_cube(self, position : tuple):
+        self.update()
+
+    def del_cube(self, cube : c.Cube, position : list):
 
         """ Remplace un objet cube de classe Cube à la position indiquée dans le Big cube
             par None puis apelle update() pour rafraichir la scene """
 
         self.__cube[position[0], position[1], position[2]] = None
-        update()
-        pass
+        for i in range(len(self.__l_cubes)):
+            if self.__l_cubes[i] == cube:
+                self.__l_cubes.pop(i)
 
-    def exporter(self):
-        #sauvegarde l'objet de classe Scene dans un fichier txt, les éléments seront stockés en brut
-        #chaque attribut est mis sur un ligne
-        pass
+        self.update()
 
-    def importer(self, path : str):
-        #charge un objet de classe Scene à partir d'un fichier txt
-        #chaque ligne lue comporte un attribut
-        pass
+    def exporter(self, name : str):
+
+        """ Prends en parametre le nom du fichier voulu, en json, et le remplis
+        des infos du cube sous la forme "([[cube.case, cube.couleur, cube.pixmap], [same... times n]], 
+        {'gridsize' : Scene.grid_size, 'cell_size' = Scene.cell_size}, 'orientation' = Scene.orientation})" """
+
+        json_str = ""
+
+        cube_list = []
+        for k in self.__l_cubes:
+            l += [[k.__case, k.__couleur, k.__pixmap]]
+
+        scene_att = dict()
+        scene_att['grid_size'] = self.__grid_size
+        scene_att['cell_size'] = self.__cell_size
+        scene_att['orientation'] = self.__orientation
+
+        with open(name, 'w') as file:
+            file.write(json.dumps((scene_att, cube_list)))
+
+    def importer(self, name : str):
+
+        """ Prends en parametre le nom du fichier de sauvegarde json, il faut
+        donc que ce fichier soit dans le meme dossier que ce programme. lit le fichier, 
+        donne ses attributs a la scene, puis fait les cubes et les 
+        ajoute au BIG CUBE de la sene """
+
+        json_str = ""
+
+        with open(name, 'r') as file:
+            json_str = file.readall()
+        save = json.loads(json_str)
+        scene_att = save[0]
+        cube_list = save[1]
+
+        self.__grid_size = scene_att['grid_size']
+        self.__cell_size = scene_att['cell_size']
+        self.__orientation = scene_att['orientation']
+
+        for k in cube_list:
+            new_cube = c.Cube(self.__canv, k[0], k[1], k[2])
+            self.add_cube(new_cube, k[0])
+

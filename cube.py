@@ -2,14 +2,16 @@ import tkinter as tk
 
 class Cube:
 
-    def __init__(self, pcanv : tk.Canvas, pcase : Case, phaut : int, pgauche : int, pdroite : int, pcouleur : str = None, ppixmap : str = None):
+    def __init__(self, pcanv : tk.Canvas, pcase : list, pcouleur : str = None, ppixmap : str = None):
         self.__canv = pcanv
         self.__case = pcase
+        self.__couleur = pcouleur
+        self.__pixmap = ppixmap
+        # Le cube se dessine soit meme, il faut donc creer les faces du cube dn le constructeur
+        # et aussi faire une fonction update qui reconstruit le cube
         self.__haut = phaut
         self.__gauche = pgauche
         self.__droite = pdroite
-        self.__couleur = pcouleur
-        self.__pixmap = ppixmap
 
     # Tout les accesseurs
 
