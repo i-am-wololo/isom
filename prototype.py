@@ -26,10 +26,28 @@ def point(x, y):
 
 
 def draw_grid():
-    for i in range(16):
-        # apres avoir compris le principe,
-        # simple op vectoriel où vecteur i est modulo pour les colonnes, vecteur j est // pour les lignes 
-        point(origin[0]+((i%4)*ivec[0])+((i//4)*jvec[0]), origin[1]+((i%4)*ivec[1])+((i//4)*jvec[1]))
+# ligne sur ivec*0
+    for i in range(4):
+# apres avoir compris le principe,
+# simple op vectoriel où vecteur i est modulo pour les colonnes, vecteur j est // pour les lignes 
+        canvas.create_line(origin[0], origin[1], origin[0]+3*ivec[0] + i*d, origin[1]+4*ivec[1])
+        canvas.create_line(origin[0], origin[1], origin[0]+4*jvec[0], origin[1]+4*jvec[1])
+
+        canvas.create_line(origin[0] + i * ivec[0], )
+
+
+
+def resolve_coords(event):
+    print(event.x, event.y)
+    x, y = event.x - origin[0], event.y - origin[1]
+    a, b = (x+2*y)//(4*d), (2*y-x)//(4*d)
+    print("test bidon")
+    print(a, b)
+    
+
+
+canvas.bind("<ButtonRelease-1>", resolve_coords)
+
 
 
 
