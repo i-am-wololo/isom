@@ -2,6 +2,8 @@ import tkinter as tk
 
 root = tk.Tk()
 root.title("Isometric")
+
+root.geometry("1280x720")
 try:
     root.attributes("-zoomed", True)
 except:

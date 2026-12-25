@@ -1,18 +1,29 @@
 import tkinter as tk
 import json
-import cube.py as c
+# import cube as c
+from mathutils import Projection
 
 
 class Scene:
     
-    def __init__(pcanv : tk.Tk, pgrid_size : int, porientation : str):
+    # proj passé manuellement pour debug, mais en general faudrait que la scene l'initialise elle meme avec ses calculs
+    def __init__(self, pcanv : tk.Tk, pgrid_size : int, porientation : str, proj: Projection|None):
+
 
         self.__canv = pcanv
-        self.__grid_size = psize
+        self.__grid_size = pgrid_size
         self.__cell_size = 1024 // self.__grid_size
-        self.__cube = [[[None for i in range(grid_size)] for j in range(grid_size)] for k in range(grid_size//2)]
+        self.__cube = [[[None for i in range(pgrid_size)] for j in range(pgrid_size)] for k in range(pgrid_size//2)]
         self.__l_cubes = []
         self.__orientation = porientation
+        if proj == None:
+            # si cell_size est la taille d'un segment d'une cellule ()
+            # alors safe de le mettre en scale factor
+            canvas_center: tuple[int, int] = self.__canv.winfo_width(), self.__canv.winfo_height()
+            self.__proj = Projection(
+                    self.__cell_size,
+                    origin=(canvas_center[0] // 2, canvas_center[1] // 2)
+                )
     
     @property
     def get_canv(self) -> tk.Tk:
@@ -31,7 +42,7 @@ class Scene:
         return self.__cube
 
     @property
-    def get_l_cubes(sefl) -> list:
+    def get_l_cubes(self) -> list:
         return self.__l_cubes
 
     @property

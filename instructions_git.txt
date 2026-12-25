@@ -1,0 +1,21 @@
+-- tuto git --
+legende: [] optionel
+
+
+ajouter des fichiers dans le commit:
+git add fichier
+
+marche aussi avec les repertoires.
+peut ajouter le repertoir courant avec .
+
+
+cloturer et enregistrer le commit:
+git commit [-m "message"]
+
+télécharger les commit du repo sans ecraser les commit locales:
+git pull --rebase
+
+envoyer les transactions locales au repo sans ecraser:
+	telecharge d'abord les changements avec git pull --rebase
+	puis: git push
+
