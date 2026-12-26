@@ -47,11 +47,11 @@ class Cube:
     def get_pixmap(self):
         return self.__pixmap
 
-    # Tout les mutateurs
-    @set_case.setter
-    def set_case(self, ncase : Case):
-        self.__case = ncase
-
-    @set_couleur.setter
-    def set_couleur(self, ncouleur : str):
-        pass
+    # # Tout les mutateurs
+    # @set_case.setter
+    # def set_case(self, ncase : Case):
+    #     self.__case = ncase
+    #
+    # @set_couleur.setter
+    # def set_couleur(self, ncouleur : str):
+    #     pass

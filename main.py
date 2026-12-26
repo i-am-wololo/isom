@@ -1,4 +1,6 @@
 import tkinter as tk
+from scene import Scene
+import os
 
 # bootstrap en imperatif?
 
@@ -6,6 +8,9 @@ root = tk.Tk()
 root.title("Isometric")
 
 root.geometry("1280x720")
+if os.getenv("ON_WAYLAND") :
+    root.resizable(False, False)
+
 try:
     root.attributes("-zoomed", True)
 except:
@@ -28,8 +33,15 @@ frame_scene.columnconfigure(0, weight = 1)
 frame_scene.rowconfigure(0, weight = 1)
 canv = tk.Canvas(frame_scene, bg = "white")
 canv.grid(column = 0, row = 0, sticky=tk.NSEW)
+# taille canv pas encore calculé donc reporté (1, 1) par tk?
 
 # -- scene init --
+scene = Scene(
+        canv,
+        5,
+        "null"
+        )
+
 
 
 

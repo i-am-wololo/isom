@@ -8,10 +8,10 @@ from cube import Cube
 class Scene:
     
     # proj peut etre passé manuellement pour debug, mais en general faudrait que la scene l'initialise elle meme avec ses calculs
-    def __init__(self, pcanv : tk.Tk, pgrid_size : int, porientation : str, proj: Projection|None = None):
+    def __init__(self, pcanv : tk.Canvas, pgrid_size : int, porientation : str, proj: Projection|None = None):
 
 
-        self.__canv = pcanv
+        self.__canv: tk.Canvas = pcanv
         self.__grid_size: int = pgrid_size
         self.__cell_size: int = 1024 // self.__grid_size
         self.__cube: list[list[list[Cube|None]]] = [[[None for _ in range(pgrid_size)] for _ in range(pgrid_size)] for _ in range(pgrid_size//2)]
@@ -21,10 +21,14 @@ class Scene:
             # si cell_size est la taille d'un segment d'une cellule ()
             # alors safe de le mettre en scale factor
             canvas_center: tuple[int, int] = self.__canv.winfo_width(), self.__canv.winfo_height()
+            print(canvas_center)
             self.__proj = Projection(
                     self.__cell_size,
                     origin=(canvas_center[0] // 2, canvas_center[1] // 2)
                 )
+        # fini d'initialiser, on dessine notre trame
+        print("fin init")
+        self.update()
     
     @property
     def get_canv(self) -> tk.Tk:
@@ -68,12 +72,18 @@ class Scene:
     def antirotation(self) -> None:
         pass
    
-    def draw_grid(self):
+    def draw_grid(self)->None:
         # determine la postion des lignes constituant la scene sur un repère orthonormé
         # puis convertis ces positions en un repère dimétrique et dessine la base.
         # la grille est de taille fixée 1024 pixels par 1024 pixels, chaque cellule est de talle 
         # 1024 // nombre de cellules (grid_size), la grid est constituée de lignes.
-        pass
+        for i in range(4):
+            starth, endh = self.__proj.point_to_grid(0, i), self.__proj.point_to_grid(4, i)
+            startv, endv = self.__proj.point_to_grid(i, 0), self.__proj.point_to_grid(i, 4)
+            _ = self.__canv.create_line(*starth, *endh)
+            _ = self.__canv.create_line(*startv, *endv)
+
+        print("fin_dessin")
 
     def update(self):
         # reactulise la canvas
