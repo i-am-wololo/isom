@@ -1,5 +1,9 @@
 import tkinter as tk
 
+
+# probleme: si le cube se dessine lui meme, comment avoir les bonnes données: (dimensions, vecteurs, etc)
+# pour correctement se dessiner?
+# solution: le cube doit avoir une reference a la scene en propriete
 class Cube:
 
     def __init__(self, pcanv : tk.Canvas, pcase : list, pcouleur : str = None, ppixmap : str = None):

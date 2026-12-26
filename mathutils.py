@@ -22,7 +22,7 @@ class Projection:
     # P(x, y) = (a*i_1+b*j_1, a*i_2+b*j_2) 
     def grid_to_point(self, x: int, y: int):
         return (self.origin[0]+x*self.i[0]+y*self.j[0],
-                self.origin[1]+x*self.i[0]+y*self.j[0]
+                self.origin[1]+x*self.i[1]+y*self.j[1]
                )
 
     # reciproque P_{a, b} =

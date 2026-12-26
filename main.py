@@ -1,5 +1,7 @@
 import tkinter as tk
 
+# bootstrap en imperatif?
+
 root = tk.Tk()
 root.title("Isometric")
 
@@ -26,6 +28,8 @@ frame_scene.columnconfigure(0, weight = 1)
 frame_scene.rowconfigure(0, weight = 1)
 canv = tk.Canvas(frame_scene, bg = "white")
 canv.grid(column = 0, row = 0, sticky=tk.NSEW)
+
+# -- scene init --
 
 
 

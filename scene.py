@@ -2,20 +2,21 @@ import tkinter as tk
 import json
 # import cube as c
 from mathutils import Projection
+from cube import Cube
 
 
 class Scene:
     
-    # proj passé manuellement pour debug, mais en general faudrait que la scene l'initialise elle meme avec ses calculs
-    def __init__(self, pcanv : tk.Tk, pgrid_size : int, porientation : str, proj: Projection|None):
+    # proj peut etre passé manuellement pour debug, mais en general faudrait que la scene l'initialise elle meme avec ses calculs
+    def __init__(self, pcanv : tk.Tk, pgrid_size : int, porientation : str, proj: Projection|None = None):
 
 
         self.__canv = pcanv
-        self.__grid_size = pgrid_size
-        self.__cell_size = 1024 // self.__grid_size
-        self.__cube = [[[None for i in range(pgrid_size)] for j in range(pgrid_size)] for k in range(pgrid_size//2)]
-        self.__l_cubes = []
-        self.__orientation = porientation
+        self.__grid_size: int = pgrid_size
+        self.__cell_size: int = 1024 // self.__grid_size
+        self.__cube: list[list[list[Cube|None]]] = [[[None for _ in range(pgrid_size)] for _ in range(pgrid_size)] for _ in range(pgrid_size//2)]
+        self.__l_cubes: list[Cube] = []
+        self.__orientation: str = porientation
         if proj == None:
             # si cell_size est la taille d'un segment d'une cellule ()
             # alors safe de le mettre en scale factor
@@ -38,35 +39,40 @@ class Scene:
         return self.__cell_size
 
     @property
-    def get_cube(self) -> list:
+    def get_cube(self) -> list[list[list[Cube|None]]]:
         return self.__cube
 
     @property
-    def get_l_cubes(self) -> list:
+    def get_l_cubes(self) -> list[Cube]:
         return self.__l_cubes
 
     @property
     def get_orientation(self) -> str:
         return self.__orientation
 
-    @set_cube.setter
-    def set_cube(self, ncube):
-        self.__cube = ncube
-
-    @rotation.setter
+    # initialise un cube a la position ncube? mais dans ce cas, ncube est un triplet pour les coors?
+    # enlevé car impossible a faire avec un simple setter
+    # @set_cube.setter
+    # def set_cube(self, ncube: tuple[int, int, int]):
+    #     # self.__cube = ncube
+    #     self.__cube[ncube[0]][ncube[1]][ncube[2]] = Cube()
+    
+    # rotation clockwise
     def rotation(self) -> None:
         """ x les étages du cube (matrices), y les listes, et z chaque élément """
         for x in self.__cube:
             for y in x:
                 y.reverse()
             x.reverse()
-        return None
+
+    def antirotation(self) -> None:
+        pass
    
     def draw_grid(self):
-        #determine la postion des lignes constituant la scene sur un repère orthonormé
-        #puis convertis ces positions en un repère dimétrique et dessine la base.
-        #la grille est de taille fixée 1024 pixels par 1024 pixels, chaque cellule est de talle 
-        #1024 // nombre de cellules (grid_size), la grid est constituée de lignes.
+        # determine la postion des lignes constituant la scene sur un repère orthonormé
+        # puis convertis ces positions en un repère dimétrique et dessine la base.
+        # la grille est de taille fixée 1024 pixels par 1024 pixels, chaque cellule est de talle 
+        # 1024 // nombre de cellules (grid_size), la grid est constituée de lignes.
         pass
 
     def update(self):
@@ -78,27 +84,28 @@ class Scene:
         # dessine grille (avec helper draw_grid)
         # regarde self.l__cubes
         # pour chaque cube, appelle 
-        pass
+        self.draw_grid()
 
-    def add_cube(self, cube : c.Cube, position : list):
+    def add_cube(self, cube : Cube, position : tuple[int, int, int]):
 
         """ Ajoute un objet cube de classe Cube à la position indiquée dans le Big cube
             puis apelle update() pour rafraichir la scene """
-
-        self.__cube[position[0], position[1], position[2]] = cube
-        self.__l_cubes += cube
+        x, y, z = position
+        self.__cube[x][y][z] = cube
+        self.__l_cubes.append(cube)
 
         self.update()
 
-    def del_cube(self, cube : c.Cube, position : list):
+    def del_cube(self, cube : Cube, position : tuple[int, int, int]):
 
         """ Remplace un objet cube de classe Cube à la position indiquée dans le Big cube
             par None puis apelle update() pour rafraichir la scene """
 
-        self.__cube[position[0], position[1], position[2]] = None
+        x, y, z = position
+        self.__cube[x][y][z] = None
         for i in range(len(self.__l_cubes)):
             if self.__l_cubes[i] == cube:
-                self.__l_cubes.pop(i)
+                _ = self.__l_cubes.pop(i) 
 
         self.update()
 
