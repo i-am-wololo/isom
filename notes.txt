@@ -1,0 +1,6 @@
+ca sert a rien de mettre des getters pour tout et n'importe quoi, certaines valeurs sont utilisées uniquement a l'interieur de la classe donc les garder "privées" est mieux
+
+j'ai enlevé cell size, ca posait probleme a l'initialisation car je ne savais pas vraiment a quoi ca servait et donc quoi mettre dedans, et n'est utilisé nullepart dans le code.
+
+le claude.md est une blague evidemment, le contenu n'a pas de sens intentionnellement.
+

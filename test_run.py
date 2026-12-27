@@ -25,7 +25,7 @@ def test1():
            (0, 0, 0)
         ))
     scene.add_cube(Cube(
-           (0, 0, -1)
+           (0, 0, 1)
         ))
     root.mainloop()
 

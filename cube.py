@@ -1,5 +1,4 @@
 import tkinter as tk
-
 from mathutils import Projection
 
 
@@ -54,26 +53,28 @@ class Cube:
     # (quand je dis vertical, je veux dire de notre point de vue, dans le repere c'est quand on avance sur les deux vecteurs simultanement)
     def draw(self, canvas: tk.Canvas, proj: Projection):
         x, y, depth = self.__coors
+        gx, gy = x-depth, y-depth
         # les indices peuvent tres bien etre utilisé comme des coefs de multiplications sur les vecteurs de toute facon. le cube a l'indice 0, 0, 0 a son coin sur l'origine par exemple
         # il suffit de rajouter un offset (sans quoi il dessinera le cube avec son coin inferieur droite sur le coin superieur gauche de son emplacement)
         # dessin aretes verticales
+
         aretes = [
                     # arete sur le coin inferieur droite (celle face a l'utilisateur)
-                    (proj.grid_to_point(depth+x, depth+y), proj.grid_to_point(depth+x+1, depth+y+1)),
+                    (proj.grid_to_point(gx, gy), proj.grid_to_point(gx+1, gy+1)),
 
                     # arete droite
-                    (proj.grid_to_point(depth+x-1, depth+y), proj.grid_to_point(depth+x, depth+y+1)),
+                    (proj.grid_to_point(gx-1, gy), proj.grid_to_point(gx, gy+1)),
                     # arete gauche
-                    (proj.grid_to_point(depth+x, depth+y-1), proj.grid_to_point(depth+x+1, depth+y)),
+                    (proj.grid_to_point(gx, gy-1), proj.grid_to_point(gx+1, gy)),
 
 
                     # segments carré au dessus
                     # j'avoue ici j'ai pas trop reflechi et testé avec des combinaisons de -1 +1 un peu au hasard jusqu'a avoir le carré
 
-                    (proj.grid_to_point(depth+x, depth+y), proj.grid_to_point(depth+x, depth+y-1)),
-                    (proj.grid_to_point(depth+x, depth+y), proj.grid_to_point(depth+x-1, depth+y)),
-                    (proj.grid_to_point(depth+x, depth+y-1), proj.grid_to_point(depth+x-1, depth+y-1)),
-                    (proj.grid_to_point(depth+x-1, depth+y), proj.grid_to_point(depth+x-1, depth+y-1)),
+                    (proj.grid_to_point(gx, gy), proj.grid_to_point(gx, gy-1)),
+                    (proj.grid_to_point(gx, gy), proj.grid_to_point(gx-1, gy)),
+                    (proj.grid_to_point(gx, gy-1), proj.grid_to_point(gx-1, gy-1)),
+                    (proj.grid_to_point(gx-1, gy), proj.grid_to_point(gx-1, gy-1)),
 
                 ]
 
