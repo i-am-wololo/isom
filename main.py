@@ -34,6 +34,9 @@ frame_scene.rowconfigure(0, weight = 1)
 canv = tk.Canvas(frame_scene, bg = "white")
 canv.grid(column = 0, row = 0, sticky=tk.NSEW)
 # taille canv pas encore calculé donc reporté (1, 1) par tk?
+# correction: le resizing étant une idle task, peut etre forcé avec ca
+# ref: https://stackoverflow.com/questions/34373533/winfo-width-returns-1-even-after-using-pack
+canv.update_idletasks()
 
 # -- scene init --
 scene = Scene(

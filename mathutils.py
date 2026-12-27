@@ -2,6 +2,11 @@ from dataclasses import dataclass
 
 # classe pour faciliter les calculs, s'occupe de faire la proj 
 # feature sympa pour le debuggage, dataclass automatically implements les methodes _repr_
+
+# pour plus tard: si avancer dans les deux vecteurs nous permet d'avoir la diagonale
+# alors on peut aussi calculer la profondeur de cette facon
+# utile pour trier les cubes plus tard
+
 @dataclass
 class Projection:
     scalefactor: int

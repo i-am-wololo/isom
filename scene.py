@@ -4,6 +4,9 @@ import json
 from mathutils import Projection
 from cube import Cube
 
+# partout où je regarde, les getters et setters ne sont pas prefixé de get ni de set
+# de plus, les enlever fait plus propre car on a l'impression de simplement manipuler des variables
+
 
 class Scene:
     
@@ -13,7 +16,7 @@ class Scene:
 
         self.__canv: tk.Canvas = pcanv
         self.__grid_size: int = pgrid_size
-        self.__cell_size: int = 1024 // self.__grid_size
+        self.__scale_factor: int = 32 
         self.__cube: list[list[list[Cube|None]]] = [[[None for _ in range(pgrid_size)] for _ in range(pgrid_size)] for _ in range(pgrid_size//2)]
         self.__l_cubes: list[Cube] = []
         self.__orientation: str = porientation
@@ -23,7 +26,7 @@ class Scene:
             canvas_center: tuple[int, int] = self.__canv.winfo_width(), self.__canv.winfo_height()
             print(canvas_center)
             self.__proj = Projection(
-                    self.__cell_size,
+                    self.__scale_factor,
                     origin=(canvas_center[0] // 2, canvas_center[1] // 2)
                 )
         # fini d'initialiser, on dessine notre trame
@@ -31,15 +34,15 @@ class Scene:
         self.update()
     
     @property
-    def get_canv(self) -> tk.Tk:
+    def canv(self) -> tk.Canvas:
         return self.__canv
 
     @property
-    def get_grid_size(self) -> int:
+    def grid_size(self) -> int:
         return self.__grid_size
 
     @property
-    def get_cell_size(self) -> int:
+    def cell_size(self) -> int:
         return self.__cell_size
 
     @property
@@ -53,6 +56,10 @@ class Scene:
     @property
     def get_orientation(self) -> str:
         return self.__orientation
+
+    @property
+    def projection(self)->Projection:
+        return self.__proj
 
     # initialise un cube a la position ncube? mais dans ce cas, ncube est un triplet pour les coors?
     # enlevé car impossible a faire avec un simple setter
@@ -78,13 +85,16 @@ class Scene:
         # la grille est de taille fixée 1024 pixels par 1024 pixels, chaque cellule est de talle 
         # 1024 // nombre de cellules (grid_size), la grid est constituée de lignes.
         for i in range(4):
-            starth, endh = self.__proj.point_to_grid(0, i), self.__proj.point_to_grid(4, i)
-            startv, endv = self.__proj.point_to_grid(i, 0), self.__proj.point_to_grid(i, 4)
+            starth, endh = self.__proj.grid_to_point(0, i), self.__proj.grid_to_point(4, i)
+            startv, endv = self.__proj.grid_to_point(i, 0), self.__proj.grid_to_point(i, 4)
+            print(starth, endh, startv, endv)
             _ = self.__canv.create_line(*starth, *endh)
             _ = self.__canv.create_line(*startv, *endv)
 
         print("fin_dessin")
+    
 
+    # inspiré vaguement de ca: https://en.wikipedia.org/wiki/Scene_graph
     def update(self):
         # reactulise la canvas
         # cette fonction est trigger par un event:
@@ -94,13 +104,23 @@ class Scene:
         # dessine grille (avec helper draw_grid)
         # regarde self.l__cubes
         # pour chaque cube, appelle 
-        self.draw_grid()
+        # probleme pour le futur, self.l__cubes a l'ordre des cubes inseré,
+        # pas l'ordre des cubes du plus proche de l'origine au plus loin
+        # pour que l'illusion fasse effet, faut dessiner les cubes arrières avant
+        
+        # le tri des cubes par profondeurs devrait il se faire ici? ou a l'insertion?
+        # a l'insertion serait plus judicieux j'ai l'impression
 
-    def add_cube(self, cube : Cube, position : tuple[int, int, int]):
+        self.draw_grid()
+        for i in self.__l_cubes:
+            i.draw(self.__canv, self.__proj)
+        
+
+    def add_cube(self, cube : Cube):
 
         """ Ajoute un objet cube de classe Cube à la position indiquée dans le Big cube
             puis apelle update() pour rafraichir la scene """
-        x, y, z = position
+        x, y, z = cube.position
         self.__cube[x][y][z] = cube
         self.__l_cubes.append(cube)
 
@@ -161,4 +181,17 @@ class Scene:
         for k in cube_list:
             new_cube = c.Cube(self.__canv, k[0], k[1], k[2])
             self.add_cube(new_cube, k[0])
+
+
+# small utility functions
+
+# relation de preordre (n'est pas vraiment d'ordre total car des elements ont des symmetriques, même plusieurs)
+# (1,0,1), (0,1,1), (2,0,0) sont symetriques entre eux
+def cube_depth_key(cube: Cube):
+    x, y, z = cube.position
+    return x+y+z
+
+
+
+
 
